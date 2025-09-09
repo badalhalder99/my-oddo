@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- List View -->
+    <record id="my_task_list_view" model="ir.ui.view">
+        <field name="name">my_custom_app.task.list</field>
+        <field name="model">my_custom_app.task</field>
+        <field name="arch" type="xml">
+            <list string="Tasks">
+                <field name="name"/>
+                <field name="assigned_to"/>
+                <field name="priority"/>
+                <field name="state" decoration-success="state=='done'" decoration-info="state=='in_progress'" decoration-muted="state=='cancelled'"/>
+                <field name="progress"/>
+                <field name="deadline"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="my_task_form_view" model="ir.ui.view">
+        <field name="name">my_custom_app.task.form</field>
+        <field name="model">my_custom_app.task</field>
+        <field name="arch" type="xml">
+            <form string="Task">
+                <header>
+                    <button name="action_start" string="Start" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_complete" string="Complete" type="object" class="btn-success" invisible="state != 'in_progress'"/>
+                    <button name="action_cancel" string="Cancel" type="object" class="btn-secondary" invisible="state not in ['draft', 'in_progress']"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" invisible="state not in ['done', 'cancelled']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="assigned_to"/>
+                            <field name="priority"/>
+                        </group>
+                        <group>
+                            <field name="deadline"/>
+                            <field name="progress"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description" placeholder="Add task description here..."/>
+                        </page>
+                        <page string="Information">
+                            <group>
+                                <field name="create_date"/>
+                                <field name="write_date"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Kanban View -->
+    <record id="my_task_kanban_view" model="ir.ui.view">
+        <field name="name">my_custom_app.task.kanban</field>
+        <field name="model">my_custom_app.task</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="name"/>
+                <field name="assigned_to"/>
+                <field name="priority"/>
+                <field name="progress"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card">
+                            <div class="oe_kanban_content">
+                                <div><strong><field name="name"/></strong></div>
+                                <div>Assigned to: <field name="assigned_to"/></div>
+                                <div>Priority: <field name="priority"/></div>
+                                <div>Progress: <field name="progress"/>%</div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="my_task_action" model="ir.actions.act_window">
+        <field name="name">Tasks</field>
+        <field name="res_model">my_custom_app.task</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first task!
+            </p>
+            <p>
+                Manage your tasks efficiently with custom states, priorities, and progress tracking.
+            </p>
+        </field>
+    </record>
+</odoo>
